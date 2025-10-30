@@ -1,0 +1,25 @@
+langchain
+langsmith
+langchain-core
+langchain-classic
+
+#load environment variables
+python-dotenv
+
+#chat model
+langchain-deepseek
+langchain[openai]
+langchain[google-genai]
+
+#RAG dependencies
+langchain-text-splitters
+langchain-community
+langgraph
+unstructured
+
+# embedding model
+langchain-openai
+
+#vector-store
+langchain-chroma
+pypdf
