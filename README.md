@@ -558,6 +558,54 @@ CONFIDENCE_TEMPERATURE=1.5
 
 ---
 
+## 📂 Project Structure
+
+```
+Agentic-Database/
+│
+├── 🎯 Entry Points
+│   ├── agent.py                  # V1.0: Agent-based routing
+│   ├── agent_v2.py               # V2.0: Hybrid scoring router
+│   ├── app.py                    # Web interface (Streamlit)
+│   └── run_app.py                # Web app launcher
+│
+├── 🔧 Core Components
+│   ├── tools.py                  # RAG & SQL expert tools
+│   ├── llm_provider.py           # Multi-provider LLM setup
+│   ├── create_db.py              # Database initialization
+│   └── ingest_data.py            # PDF + schema ingestion
+│
+├── ✨ V2.0 Components
+│   ├── router_v2.py              # Hybrid scoring router
+│   ├── confidence_scorer.py      # Monte Carlo confidence
+│   ├── schema_vectorizer.py      # SQL schema embedding
+│   └── config.py                 # Configuration management
+│
+├── 📊 Evaluation
+│   ├── evaluate.py               # V1 vs V2 comparison
+│   └── evaluation_report.txt     # Generated evaluation report
+│
+├── 💾 Data & Storage
+│   ├── my_lab.db                 # SQLite database
+│   ├── chroma_db/
+│   │   ├── example_collection/   # RAG document vectors
+│   │   └── sql_schemas/          # SQL schema vectors (V2.0)
+│   ├── data/                     # PDF documents
+│   │   ├── ICLR-2024-hybrid-llm-*.pdf
+│   │   ├── 2024.findings-emnlp-203.pdf
+│   │   └── towards-optimizing-sql-generation-tlr24.pdf
+│   └── ai-tutor/                 # AI-tutor course material
+│       ├── chapter1.json - chapter8.json
+│       └── book/
+│
+└── 📝 Configuration
+    ├── requirements.txt          # Python dependencies
+    ├── .env                      # Environment variables
+    └── README.md                 # This file
+```
+
+---
+
 ## 🔬 Technical Details
 
 ### RAG Pipeline
@@ -592,7 +640,25 @@ CONFIDENCE_TEMPERATURE=1.5
 
 ## 📊 Evaluation
 
-To be updated...
+### Run Comparison Benchmark
+
+```bash
+python evaluate.py
+```
+
+This compares V1.0 and V2.0 on 23 test queries:
+- 6 SQL-only queries
+- 6 RAG-only queries
+- 4 multi-tool queries
+- 3 out-of-scope queries
+
+**Metrics:**
+- Overall routing accuracy
+- Per-category accuracy
+- Average response time
+- Detailed scoring breakdown
+
+**Output:** Console display + `evaluation_report.txt`
 
 ---
 
@@ -660,7 +726,5 @@ Built with:
 - [DeepSeek](https://www.deepseek.com/) - Cost-efficient execution
 - [NumPy](https://numpy.org/) - Numerical computing
 - [Pydantic](https://pydantic.dev/) - Data validation
-
-**Special thanks** to the research community for inspiring this work on hybrid query routing systems.
 
 ---
