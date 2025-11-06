@@ -437,3 +437,230 @@ AI: Retrieval-Augmented Generation is a technique that combines...
 ```
 $ python agent_v2.py
 
+============================================================
+V2.0 Hybrid Router Configuration
+============================================================
+Alpha (vector weight):     0.6
+Threshold:                 0.75
+Num iterations:            5
+============================================================
+
+You: Who is Pieter Abbeel?
+
+================================================================================
+[Hybrid Router V2.0] Query: 'Who is Pieter Abbeel?'
+================================================================================
+
+[Step 1: Vector Similarity Scoring]
+  RAG Vector: distance=0.8234, similarity=0.3521
+  SQL Vector: distance=0.2156, similarity=0.8225
+
+[LLM Confidence Scoring]
+Temperature: 1.0
+Iterations: 5
+
+Sampling RAG tool:
+  Sample 1/5: NO -> False
+  Sample 2/5: NO -> False
+  Sample 3/5: YES -> True
+  Sample 4/5: NO -> False
+  Sample 5/5: NO -> False
+  → Confidence for RAG: 20% (1/5 votes)
+
+Sampling SQL tool:
+  Sample 1/5: YES -> True
+  Sample 2/5: YES -> True
+  Sample 3/5: YES -> True
+  Sample 4/5: YES -> True
+  Sample 5/5: YES -> True
+  → Confidence for SQL: 100% (5/5 votes)
+
+[Step 2: Weighted Score Calculation]
+Alpha (vector weight): 0.6
+Formula: Final = 0.6 * S + 0.4 * C
+
+RAG: 0.6*0.352 + 0.4*0.200 = 0.291
+SQL: 0.6*0.823 + 0.4*1.000 = 0.894
+
+[Step 3: Threshold Decision]
+Threshold: 75.00%
+RAG: 29.13% ✗ FAIL
+SQL: 89.38% ✓ PASS
+
+[Decision] Execute SQL only
+================================================================================
+
+🗄️ [Executing SQL Expert] (score: 89.38%)
+
+AI: Pieter Abbeel is a professor working on AI Agents and Robotics.
+
+--------------------------------------------------------------------------------
+```
+
+---
+
+## 🔧 V2.0 Configuration Guide
+
+### Tuning α (Vector Weight)
+
+Controls the balance between vector similarity and LLM confidence:
+
+```bash
+ROUTER_ALPHA=0.7  # Favor objective vector similarity
+ROUTER_ALPHA=0.5  # Balanced approach
+ROUTER_ALPHA=0.3  # Favor LLM semantic understanding
+```
+
+**Guidelines:**
+- **α = 0.6-0.7**: Best for well-structured, domain-specific queries
+- **α = 0.5**: Good default for mixed queries
+- **α = 0.3-0.4**: Better for ambiguous, natural language queries
+
+---
+
+### Tuning Threshold
+
+Controls how confident the router must be to execute tools:
+
+```bash
+ROUTER_THRESHOLD=0.80  # Conservative (high precision)
+ROUTER_THRESHOLD=0.75  # Balanced (default)
+ROUTER_THRESHOLD=0.65  # Aggressive (high recall)
+```
+
+**Trade-offs:**
+- **High threshold (0.8)**: Fewer false positives, more "cannot answer"
+- **Low threshold (0.6)**: Fewer rejections, more false positives
+
+---
+
+### Tuning Confidence Sampling
+
+Controls LLM confidence estimation:
+
+```bash
+# Fast but less stable
+CONFIDENCE_NUM_ITERATIONS=3
+CONFIDENCE_TEMPERATURE=0.8
+
+# Balanced (default)
+CONFIDENCE_NUM_ITERATIONS=5
+CONFIDENCE_TEMPERATURE=1.0
+
+# Slow but very stable
+CONFIDENCE_NUM_ITERATIONS=10
+CONFIDENCE_TEMPERATURE=1.5
+```
+
+**Guidelines:**
+- More iterations = More stable confidence, slower, higher cost
+- Higher temperature = More diversity in samples, better uncertainty estimation
+
+---
+
+## 🔬 Technical Details
+
+### RAG Pipeline
+- **Data Sources**:
+  - Academic PDFs (UnstructuredPDFLoader)
+  - AI-tutor course material (JSON parser)
+  - SQL database schemas (SchemaVectorizer)
+- **Splitter**: RecursiveCharacterTextSplitter (chunk=1000, overlap=200)
+- **Embeddings**: OpenAI text-embedding-3-large (1536-dim)
+- **Vector Store**: ChromaDB (persistent)
+- **Retrieval**: LangChain retrieval chain
+
+### SQL Pipeline
+- **Database**: SQLite3 (professors ↔ publications)
+- **Agent**: OpenAI Tools Agent with SQL toolkit
+- **Error Handling**: Automatic parsing recovery
+- **Execution**: Safe query execution with validation
+
+### V1.0 Routing
+- **Framework**: LangChain OpenAI Tools Agent
+- **Model**: GPT-4o-mini (temperature=0)
+- **Selection**: Semantic tool docstring matching
+- **Iterations**: Max 3 (prevents loops)
+
+### V2.0 Routing
+- **Vector Scoring**: L2 distance → similarity normalization
+- **LLM Confidence**: Bernoulli sampling with aggregation
+- **Fusion**: Linear weighted combination
+- **Decision**: Threshold-based multi-tool selection
+
+---
+
+## 📊 Evaluation
+
+To be updated...
+
+---
+
+## 🎯 Future Enhancements
+
+### Completed ✅
+- ✅ V1.0: Agent-based routing
+- ✅ V2.0: Hybrid scoring router
+- ✅ SQL schema vectorization
+- ✅ Multi-tool execution
+- ✅ Evaluation suite
+
+### Completed ✅
+- ✅ **Web Interface**: Streamlit UI for interactive usage
+
+### Planned 📋
+- [ ] **V3.0: Query Normalization**: Entity recognition, query rewriting
+- [ ] **Adaptive Thresholds**: Dynamic threshold based on query complexity
+- [ ] **Cache Layer**: Reduce API calls for repeated queries
+- [ ] **Logging & Analytics**: Track routing decisions over time
+
+---
+
+## 📚 References
+
+This project is inspired by research in:
+- **Hybrid LLM Query Routing** (ICLR 2024)
+- **Cost-Efficient RAG Systems**
+- **Text-to-SQL Optimization**
+- **Query Intent Classification**
+- **Monte Carlo Methods for Uncertainty Quantification**
+
+Research papers are included in `./data/` directory.
+
+---
+
+## 🤝 Contributing
+
+Contributions welcome! Please feel free to:
+- Report issues
+- Suggest improvements
+- Submit pull requests
+- Share evaluation results
+
+---
+
+## 📄 License
+
+MIT License
+
+---
+
+## 👤 Author
+
+**Peng Yicheng** / HKUDS
+
+---
+
+## 🙏 Acknowledgments
+
+Built with:
+- [LangChain](https://www.langchain.com/) - Agent framework
+- [ChromaDB](https://www.trychroma.com/) - Vector database
+- [OpenAI](https://openai.com/) - Embeddings and LLMs
+- [DeepSeek](https://www.deepseek.com/) - Cost-efficient execution
+- [NumPy](https://numpy.org/) - Numerical computing
+- [Pydantic](https://pydantic.dev/) - Data validation
+
+**Special thanks** to the research community for inspiring this work on hybrid query routing systems.
+
+---
