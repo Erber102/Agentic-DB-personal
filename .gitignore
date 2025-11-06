@@ -3,7 +3,11 @@
 __pycache__/
 *.pyc
 chroma_db/
-data/
 *.db
 *.ipynb
 /.ipynb_checkpoints
+/ai-tutor
+*.json
+.claude/
+data/
+node_modules/
