@@ -18,7 +18,7 @@ router_llm = ChatOpenAI(
 )
 
 # tool_llm, we can you a cheap model to save money :(
-choosen_model = os.getenv("CHOOSEN_MODEL")
+choosen_model = os.getenv("CHOSEN_MODEL")
 if choosen_model == "1":
     tool_llm = init_chat_model("deepseek-chat", model_provider="deepseek")
     print("model = deepseek")
@@ -45,3 +45,10 @@ else:
     print(">>> Defaulting to Model '1' (DeepSeek). <<<")
     tool_llm = init_chat_model("deepseek-chat", model_provider="deepseek")
     print("✅ Tool LLM = deepseek-chat (Default)")
+
+# confidence_llm for V2.0 router (high temperature for sampling)
+confidence_llm = ChatOpenAI(
+    model="gpt-4o-mini",
+    temperature=float(os.getenv("CONFIDENCE_TEMPERATURE", "1.0"))
+)
+print(f"✅ Confidence LLM = gpt-4o-mini (temp={confidence_llm.temperature})")
