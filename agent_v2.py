@@ -7,6 +7,10 @@ from router_v2 import create_router
 from llm_provider import router_llm, confidence_llm
 from tools import rag_expert_tool, sql_expert_tool
 
+# Import Intent Normalization Layer
+from context_manager import ContextManager
+from intent_normalizer import IntentNormalizer
+
 load_dotenv()
 
 # Validate configuration
@@ -19,6 +23,16 @@ if V2Config.ROUTER_VERBOSE:
     V2Config.display_config()
 
 print("\n🚀 Initializing V2.0 Hybrid Scoring Router...")
+
+# Initialize Intent Normalization Layer
+print("\n🔍 Initializing Intent Normalization Layer...")
+try:
+    context_manager = ContextManager()
+    intent_normalizer = IntentNormalizer(context_manager)
+    print("✓ Intent Normalization Layer initialized successfully!")
+except Exception as e:
+    print(f"✗ Error initializing Intent Normalization Layer: {e}")
+    exit(1)
 
 try:
     # Create the hybrid router
@@ -44,7 +58,13 @@ print("  • LLM confidence via high-temperature sampling")
 print("  • Weighted score calculation (α={:.1f})".format(V2Config.ALPHA))
 print("  • Threshold-based execution (threshold={:.0%})".format(V2Config.THRESHOLD))
 print("  • Can execute 0, 1, or 2 tools based on confidence")
+print("\n🎯 New Intent Normalization Layer:")
+print("  • Intent recognition and classification")
+print("  • Query enhancement and optimization")
+print("  • Context-aware processing")
+print("  • Background information management")
 print("\nType 'quit', 'exit', or 'q' to exit")
+print("Type 'clear' to clear conversation context")
 print("=" * 80 + "\n")
 
 # Interactive loop
@@ -56,11 +76,20 @@ while True:
             print("\n👋 Goodbye!")
             break
 
+        if text.strip().lower() == "clear":
+            context_manager.clear_context()
+            print("🧹 Conversation context cleared!")
+            continue
+
         if not text.strip():
             continue
 
-        # Route the query
-        tools_to_execute, scoring_results = router.route(text)
+        # Process through Intent Normalization Layer
+        intent_result = intent_normalizer.process_input(text)
+        enhanced_query = intent_result.enhanced_query
+
+        # Route the enhanced query
+        tools_to_execute, scoring_results = router.route(enhanced_query)
 
         # Execute tools based on routing decision
         if not tools_to_execute:
@@ -78,7 +107,7 @@ while True:
             if tool_name == "rag":
                 print(f"\n📚 [Executing RAG Expert] (score: {scoring_results['rag'].weighted_score:.2%})")
                 try:
-                    result = rag_expert_tool.invoke({"question": text})
+                    result = rag_expert_tool.invoke({"question": enhanced_query})
                     responses.append(("RAG", result))
                 except Exception as e:
                     print(f"   ✗ Error: {e}")
@@ -86,7 +115,7 @@ while True:
             elif tool_name == "sql":
                 print(f"\n🗄️  [Executing SQL Expert] (score: {scoring_results['sql'].weighted_score:.2%})")
                 try:
-                    result = sql_expert_tool.invoke({"question": text})
+                    result = sql_expert_tool.invoke({"question": enhanced_query})
                     responses.append(("SQL", result))
                 except Exception as e:
                     print(f"   ✗ Error: {e}")

@@ -6,6 +6,7 @@ Hybrid Router: RAG + NL2SQL Agent
 **🎯 Multiple Interfaces Available:**
 - **V1.0**: Agent-based routing (fast, simple)
 - **V2.0**: Hybrid scoring router (accurate, transparent) ✨ **NEW!**
+- **Intent Normalization Layer**: Advanced query processing and context management ✨ **NEW!**
 - **Web Interface**: Interactive Streamlit UI for easy usage 🚀
 
 ---
@@ -29,6 +30,15 @@ An advanced routing system combining multiple signals for better decisions:
 - **Strengths**: Transparent, configurable, handles multi-tool queries
 
 **Key Innovation**: V2.0 implements a **hybrid scoring function** that fuses objective vector similarity with subjective LLM confidence through Monte Carlo sampling, enabling more accurate and explainable routing decisions.
+
+### **Intent Normalization Layer** → Advanced Query Processing ✨
+A sophisticated preprocessing layer that enhances query understanding and routing accuracy:
+- **Approach**: Intent recognition, query enhancement, and context management
+- **Mechanism**: Multi-stage processing pipeline with entity tracking
+- **Output**: Enhanced queries with pronoun resolution and context integration
+- **Strengths**: Better query understanding, multi-turn conversation support, improved routing accuracy
+
+**Key Innovation**: The Intent Normalization Layer automatically processes user inputs to distinguish between background information and questions, performs deep query enhancement, and maintains conversation context for improved multi-turn interactions.
 
 ---
 
@@ -70,6 +80,13 @@ Unlike binary routers, V2.0 can:
 - **Router LLM**: GPT-4o-mini for routing decisions
 - **Confidence LLM**: High-temperature GPT-4o-mini for sampling
 - **Tool LLMs**: DeepSeek/Gemini/Custom for cost-efficient execution
+
+### 6. **Intent Normalization Layer** ✨
+Advanced query preprocessing for improved understanding:
+- **Intent Recognition**: Medium-grain classification (academic_query, data_query, concept_explanation, mixed_query, general_question)
+- **Query Enhancement**: Deep query rewriting with pronoun replacement and context integration
+- **Context Management**: Independent background storage with entity tracking
+- **Multi-turn Support**: Conversation history and context-aware processing
 
 ---
 
@@ -195,6 +212,58 @@ Unlike binary routers, V2.0 can:
 
 ---
 
+### Intent Normalization Layer ✨
+
+```
+                        User Input
+                            │
+                            ▼
+            ┌───────────────────────────────┐
+            │   Intent Normalization Layer  │
+            └───────────────┬───────────────┘
+                            │
+            ┌───────────────┴───────────────┐
+            │                               │
+            ▼                               ▼
+    ┌────────────────┐              ┌────────────────┐
+    │  Intent        │              │  Context       │
+    │  Recognition   │              │  Manager       │
+    │                │              │                │
+    │  • Classify    │              │  • Store       │
+    │    intent      │              │    background  │
+    │  • Extract     │              │  • Track       │
+    │    entities    │              │    entities    │
+    │  • Separate    │              │  • Maintain    │
+    │    background  │              │    history     │
+    └────────────────┘              └────────────────┘
+            │                               │
+            └───────────────┬───────────────┘
+                            ▼
+            ┌───────────────────────────────┐
+            │   Query Enhancement          │
+            │                               │
+            │  • Pronoun replacement        │
+            │  • Context integration        │
+            │  • Deep query rewriting       │
+            │  • Term expansion             │
+            └───────────────┬───────────────┘
+                            ▼
+                    Enhanced Query
+                            │
+                            ▼
+                    Hybrid Router
+```
+
+**Key Characteristics:**
+- ✅ Better query understanding through intent classification
+- ✅ Multi-turn conversation support with context management
+- ✅ Improved routing accuracy via enhanced queries
+- ✅ Pronoun resolution and entity tracking
+- ⚠️ Additional processing time (~1-2s)
+- ⚠️ Additional LLM calls for intent recognition
+
+---
+
 ## 🔄 Workflow Comparison
 
 ### V1.0 Workflow
@@ -265,20 +334,69 @@ Query: "What professors published papers about RAG?"
 
 ---
 
-## 📊 V1.0 vs V2.0 Comparison
+### Intent Normalization Layer Workflow ✨
 
-| Aspect | V1.0 (agent.py) | V2.0 (agent_v2.py) |
-|--------|-----------------|-------------------|
-| **Routing Method** | Agent-based | Hybrid scoring (Vector + LLM) |
-| **Scoring** | ❌ Implicit | ✅ Explicit (shows numbers) |
-| **Multi-Tool** | ❌ No (1 tool only) | ✅ Yes (0/1/2 tools) |
-| **Schema Understanding** | ❌ Via docstrings only | ✅ Vectorized schemas |
-| **Confidence** | ❌ No quantification | ✅ Monte Carlo sampling |
-| **Tunable** | ❌ Limited | ✅ α, threshold, iterations |
-| **Fallback** | ❌ Always picks tool | ✅ Can reject query |
-| **API Calls/Query** | ~1-3 | ~7-12 |
-| **Response Time** | ~1-2s (fast) | ~3-5s (slower) |
-| **Best For** | Simple queries | Complex/ambiguous queries |
+```
+1. User enters query
+2. Intent Recognition:
+   - Classify intent (academic_query, data_query, etc.)
+   - Extract entities and background information
+   - Separate questions from context
+3. Context Management:
+   - Store background information
+   - Track entities for pronoun resolution
+   - Maintain conversation history
+4. Query Enhancement:
+   - Replace pronouns with specific entities
+   - Integrate relevant context
+   - Deep rewrite for better retrieval
+5. Enhanced query → Hybrid Router → Tools → Response
+```
+
+**Example 1: Multi-turn Conversation**
+```
+User: "Pieter Abbeel is a professor at UC Berkeley"
+→ Intent: data_query, Background: "Pieter Abbeel is a professor at UC Berkeley"
+→ Context: Added to conversation history
+→ Enhanced: "Pieter Abbeel is a professor at UC Berkeley"
+
+User: "What is his research focus?"
+→ Intent: data_query, Query: "What is his research focus?"
+→ Context: Found "Pieter Abbeel" in history
+→ Enhanced: "What is Pieter Abbeel's research focus?"
+→ Router: SQL tool (high confidence)
+→ Response: "Pieter Abbeel focuses on reinforcement learning and robotics"
+```
+
+**Example 2: Query Enhancement**
+```
+User: "Tell me about RAG"
+→ Intent: concept_explanation
+→ Enhanced: "What is Retrieval-Augmented Generation (RAG)? Please explain the definition,
+   working principles, application scenarios, and comparisons with other generation models
+   like GPT and BERT. Also provide advantages and challenges in NLP field."
+→ Router: RAG tool (high confidence)
+→ Response: Detailed explanation of RAG technology
+```
+
+---
+
+## 📊 V1.0 vs V2.0 vs Intent Normalization Comparison
+
+| Aspect | V1.0 (agent.py) | V2.0 (agent_v2.py) | Intent Normalization Layer |
+|--------|-----------------|-------------------|---------------------------|
+| **Routing Method** | Agent-based | Hybrid scoring (Vector + LLM) | Preprocessing + Hybrid routing |
+| **Scoring** | ❌ Implicit | ✅ Explicit (shows numbers) | ✅ Enhanced query understanding |
+| **Multi-Tool** | ❌ No (1 tool only) | ✅ Yes (0/1/2 tools) | ✅ Yes (0/1/2 tools) |
+| **Schema Understanding** | ❌ Via docstrings only | ✅ Vectorized schemas | ✅ Vectorized schemas |
+| **Confidence** | ❌ No quantification | ✅ Monte Carlo sampling | ✅ Monte Carlo sampling |
+| **Tunable** | ❌ Limited | ✅ α, threshold, iterations | ✅ Context management, enhancement |
+| **Fallback** | ❌ Always picks tool | ✅ Can reject query | ✅ Can reject query |
+| **Multi-turn Support** | ❌ No | ❌ Limited | ✅ Full conversation context |
+| **Query Enhancement** | ❌ No | ❌ No | ✅ Deep rewriting & pronoun resolution |
+| **API Calls/Query** | ~1-3 | ~7-12 | ~8-13 |
+| **Response Time** | ~1-2s (fast) | ~3-5s (slower) | ~4-6s (slowest) |
+| **Best For** | Simple queries | Complex/ambiguous queries | Multi-turn conversations & complex queries |
 
 ### When to Use Each Version
 
@@ -294,6 +412,13 @@ Query: "What professors published papers about RAG?"
 - You need multi-source answers
 - You want transparent routing decisions
 - You need to debug routing behavior
+
+**Use Intent Normalization Layer when:**
+- You need multi-turn conversation support
+- Queries contain pronouns or require context
+- You want improved query understanding
+- Complex queries need enhancement for better retrieval
+- You're working with conversational interfaces
 
 ---
 
@@ -334,6 +459,12 @@ ROUTER_THRESHOLD=0.75               # Execution threshold (0-1)
 CONFIDENCE_NUM_ITERATIONS=5         # LLM samples
 CONFIDENCE_TEMPERATURE=1.0          # Sampling temperature
 ROUTER_VERBOSE=true                 # Show scoring details
+
+# Intent Normalization Layer (optional - has defaults)
+ENABLE_INTENT_NORMALIZATION=true    # Enable/disable normalization layer
+INTENT_NORMALIZATION_VERBOSE=true   # Show normalization details
+MAX_CONTEXT_ENTRIES=10              # Maximum context entries to keep
+MAX_ENTITIES=50                     # Maximum entities to track
 ```
 
 **Step 3: Setup Data**
@@ -356,6 +487,11 @@ python agent.py
 **Option B: V2.0 (Accurate, Transparent)**
 ```bash
 python agent_v2.py
+```
+
+**Option C: V2.0 with Intent Normalization (Advanced)**
+```bash
+python agent_v2.py  # Now includes Intent Normalization Layer by default
 ```
 
 **Option C: Web Interface (Interactive)**
@@ -499,6 +635,60 @@ AI: Pieter Abbeel is a professor working on AI Agents and Robotics.
 
 ---
 
+### Intent Normalization Layer Session Example ✨
+
+```
+$ python agent_v2.py
+
+============================================================
+V2.0 Hybrid Router Configuration
+============================================================
+Alpha (vector weight):     0.6
+Threshold:                 0.75
+Num iterations:            5
+------------------------------------------------------------
+Intent Normalization Layer:
+  Enabled:                 True
+  Verbose:                 True
+  Max context entries:     10
+  Max entities:            50
+============================================================
+
+You: Pieter Abbeel is a professor at UC Berkeley
+
+🔍 [Intent Normalizer] Processing input: 'Pieter Abbeel is a professor at UC Berkeley'
+📝 [Context Manager] Adding context: 'Pieter Abbeel is a professor at UC Berkeley...' (topic: general)
+🎯 [Intent] Type: data_query, Confidence: 0.90
+📝 [Query] Original: 'Pieter Abbeel is a professor at UC Berkeley'
+✨ [Enhanced] Enhanced: 'Pieter Abbeel is a professor at UC Berkeley'
+
+You: What is his research focus?
+
+🔍 [Intent Normalizer] Processing input: 'What is his research focus?'
+📝 [Context Manager] Adding context: 'What is his research focus?...' (topic: general)
+🎯 [Intent] Type: data_query, Confidence: 0.90
+📝 [Query] Original: 'What is his research focus?'
+✨ [Enhanced] Enhanced: 'What is Pieter Abbeel's research focus?'
+
+🗄️ [Executing SQL Expert] (score: 85.42%)
+
+AI: Pieter Abbeel focuses on reinforcement learning and robotics.
+
+You: Tell me about RAG
+
+🔍 [Intent Normalizer] Processing input: 'Tell me about RAG'
+📝 [Context Manager] Adding context: 'Tell me about RAG...' (topic: general)
+🎯 [Intent] Type: concept_explanation, Confidence: 0.95
+📝 [Query] Original: 'Tell me about RAG'
+✨ [Enhanced] Enhanced: 'What is Retrieval-Augmented Generation (RAG)? Please explain the definition, working principles, application scenarios, and comparisons with other generation models like GPT and BERT.'
+
+📚 [Executing RAG Expert] (score: 91.25%)
+
+AI: Retrieval-Augmented Generation (RAG) is a technique that combines...
+```
+
+---
+
 ## 🔧 V2.0 Configuration Guide
 
 ### Tuning α (Vector Weight)
@@ -581,6 +771,11 @@ Agentic-Database/
 │   ├── schema_vectorizer.py      # SQL schema embedding
 │   └── config.py                 # Configuration management
 │
+├── 🎯 Intent Normalization Layer ✨
+│   ├── intent_normalizer.py      # Intent recognition & query enhancement
+│   ├── context_manager.py        # Context & entity management
+│   └── query_processor.py        # Query processing pipeline
+│
 ├── 📊 Evaluation
 │   ├── evaluate.py               # V1 vs V2 comparison
 │   └── evaluation_report.txt     # Generated evaluation report
@@ -636,6 +831,13 @@ Agentic-Database/
 - **Fusion**: Linear weighted combination
 - **Decision**: Threshold-based multi-tool selection
 
+### Intent Normalization Layer ✨
+- **Intent Recognition**: Medium-grain classification with confidence scoring
+- **Entity Extraction**: Named entity recognition and tracking
+- **Context Management**: Independent background storage with relevance scoring
+- **Query Enhancement**: Deep rewriting with pronoun resolution and term expansion
+- **Multi-turn Support**: Conversation history and entity continuity
+
 ---
 
 ## 📊 Evaluation
@@ -673,12 +875,14 @@ This compares V1.0 and V2.0 on 23 test queries:
 
 ### Completed ✅
 - ✅ **Web Interface**: Streamlit UI for interactive usage
+- ✅ **Intent Normalization Layer**: Advanced query processing and context management
 
 ### Planned 📋
-- [ ] **V3.0: Query Normalization**: Entity recognition, query rewriting
 - [ ] **Adaptive Thresholds**: Dynamic threshold based on query complexity
 - [ ] **Cache Layer**: Reduce API calls for repeated queries
 - [ ] **Logging & Analytics**: Track routing decisions over time
+- [ ] **Multi-modal Support**: Image and document understanding
+- [ ] **Performance Optimization**: Reduce processing time for real-time applications
 
 ---
 

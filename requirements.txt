@@ -31,3 +31,6 @@ typing-extensions>=4.5.0
 
 # UI dependencies
 streamlit>=1.28.0
+
+#pdf parse
+mineru[core]
